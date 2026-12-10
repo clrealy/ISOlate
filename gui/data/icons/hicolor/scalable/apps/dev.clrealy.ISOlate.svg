@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8f7ff"/>
+      <stop offset="1" stop-color="#b9e4fb"/>
+    </linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8fd0f5"/>
+      <stop offset="1" stop-color="#4aa8e0"/>
+    </linearGradient>
+    <linearGradient id="right" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fbbe9"/>
+      <stop offset="1" stop-color="#2f86c4"/>
+    </linearGradient>
+    <radialGradient id="disc" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#d9d4ff"/>
+      <stop offset="0.8" stop-color="#b8f0e6"/>
+      <stop offset="1" stop-color="#ffd9ec"/>
+    </radialGradient>
+  </defs>
+  <!-- shadow -->
+  <ellipse cx="64" cy="116" rx="40" ry="6" fill="#000" opacity="0.18"/>
+  <!-- ice cube, isometric -->
+  <path d="M64 10 L112 36 L64 62 L16 36 Z" fill="url(#top)" stroke="#2a78b5" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 36 L64 62 L64 114 L16 88 Z" fill="url(#left)" stroke="#2a78b5" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M112 36 L64 62 L64 114 L112 88 Z" fill="url(#right)" stroke="#2a78b5" stroke-width="2" stroke-linejoin="round"/>
+  <!-- the disc frozen inside, on the top face -->
+  <ellipse cx="64" cy="36" rx="24" ry="13" fill="url(#disc)" stroke="#8a86c9" stroke-width="1.5"/>
+  <ellipse cx="64" cy="36" rx="5" ry="2.7" fill="#b9e4fb" stroke="#8a86c9" stroke-width="1.2"/>
+  <!-- shine -->
+  <path d="M24 44 L24 70" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+  <path d="M24 76 L24 80" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+  <path d="M40 22 L52 16" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+</svg>

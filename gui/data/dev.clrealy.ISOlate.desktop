@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=ISOlate
+GenericName=ISO Customizer
+Comment=Get in the ISO: customize distro ISOs or build one from the void
+Exec=isolate-gui
+Icon=dev.clrealy.ISOlate
+Terminal=false
+Type=Application
+Categories=System;Utility;GTK;
+Keywords=iso;distro;cubic;chroot;remaster;live;linux;freebsd;
+StartupNotify=true
