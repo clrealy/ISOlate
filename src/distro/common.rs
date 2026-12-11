@@ -2,7 +2,7 @@
 
 use super::Ctx;
 use crate::util::{newest_with_prefix, output, run};
-use anyhow::Result;
+use anyhow::{Context, Result};
 use std::path::Path;
 use std::process::Command;
 
@@ -28,7 +28,7 @@ pub fn refresh_kernel(rootfs: &Path, boot_dir: &Path, kernel_prefix: &str, initr
         };
         if let Some(src) = src {
             println!("🐧 {} -> {}", src.display(), p.display());
-            std::fs::copy(src, &p)?;
+            std::fs::copy(src, &p).with_context(|| format!("couldn't copy {} to {}", src.display(), p.display()))?;
         }
     }
     Ok(())

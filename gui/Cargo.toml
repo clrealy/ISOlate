@@ -1,6 +1,6 @@
 [package]
 name = "isolate-gui"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2021"
 description = "ISOlate GUI — get in the ISO, but with buttons"
 license-file = "../LICENSE"

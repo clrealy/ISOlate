@@ -63,9 +63,20 @@ enum Cmd {
     Build { workdir: PathBuf, out: PathBuf },
     /// List supported distros and modes
     Distros,
+    /// Check which tools are installed (and what's missing)
+    Doctor,
 }
 
-fn main() -> Result<()> {
+fn main() {
+    util::fix_path();
+    if let Err(e) = real_main() {
+        // the whole "because…" chain on one line, no backtrace dump
+        eprintln!("❌ {e:#}");
+        std::process::exit(1);
+    }
+}
+
+fn real_main() -> Result<()> {
     let cli = Cli::parse();
     match cli.cmd {
         Cmd::Detect { iso } => {
@@ -95,6 +106,11 @@ fn main() -> Result<()> {
             util::require_root()?;
             Workspace::load(&workdir)?.build(&out)?;
             println!("✅ built {}", out.display());
+        }
+        Cmd::Doctor => {
+            if !util::doctor() {
+                std::process::exit(1);
+            }
         }
         Cmd::Distros => {
             for d in distro::all() {

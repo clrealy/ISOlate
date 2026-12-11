@@ -244,14 +244,20 @@ pub fn create(r: &Recipe, ws: &Path, layout: &Layout) -> Result<()> {
             let status = Command::new(script)
                 .current_dir(script.parent().unwrap())
                 .env("ROOTFS", &root)
-                .status()?;
+                .status()
+                .with_context(|| {
+                    format!(
+                        "couldn't run {}: check its first line (#!/bin/sh) points at a shell that exists",
+                        script.display()
+                    )
+                })?;
             if !status.success() {
                 bail!("build script failed with {status}");
             }
         } else {
             let inside = root.join("tmp/isolate-build.sh");
             std::fs::create_dir_all(root.join("tmp"))?;
-            std::fs::copy(script, &inside)?;
+            std::fs::copy(script, &inside).with_context(|| format!("couldn't copy {} into the system", script.display()))?;
             let res = chroot::run_in(&root, "chmod +x /tmp/isolate-build.sh && /tmp/isolate-build.sh");
             let _ = std::fs::remove_file(&inside);
             res.context("build script failed")?;
@@ -342,7 +348,8 @@ fn bootstrap_fedora(r: &Recipe, root: &Path) -> Result<()> {
     });
     // Host dnf installs just enough Fedora to run Fedora's own dnf, with
     // signatures checked against Fedora's published keys.
-    run(Command::new("dnf")
+    let dnf = if crate::util::which("dnf").is_some() { "dnf" } else { "dnf5" };
+    run(Command::new(dnf)
         .arg(format!("--installroot={}", root.display()))
         .arg(format!("--releasever={rel}"))
         .arg(format!("--repofrompath=isolate-fedora,{mirror}"))
@@ -588,8 +595,7 @@ fn grub_mkimage() -> Result<String> {
         return Ok(p);
     }
     for b in ["grub-mkimage", "grub2-mkimage"] {
-        let found = Command::new("sh").arg("-c").arg(format!("command -v {b}")).output()?;
-        if found.status.success() {
+        if crate::util::which(b).is_some() {
             return Ok(b.into());
         }
     }

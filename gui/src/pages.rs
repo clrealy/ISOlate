@@ -109,7 +109,35 @@ pub fn home(ui: &Ui) -> adw::NavigationPage {
     if !gtk::IconTheme::for_display(&gtk::gdk::Display::default().unwrap()).has_icon("dev.clrealy.ISOlate") {
         status.set_icon_name(Some("media-optical-symbolic"));
     }
-    let p = page("ISOlate", &status);
+    // missing tools? say so up front instead of failing halfway through
+    let banner = adw::Banner::builder()
+        .title("Some tools ISOlate needs aren't installed")
+        .button_label("See what's missing")
+        .revealed(false)
+        .build();
+    {
+        let ui = ui.clone();
+        banner.connect_button_clicked(move |_| {
+            run_task(&ui, "Doctor", vec![runner::isolate_bin(), "doctor".into()], |ui| {
+                ui.nav.pop();
+            });
+        });
+    }
+    {
+        let banner = banner.clone();
+        let bin = runner::isolate_bin();
+        let handle = gio::spawn_blocking(move || std::process::Command::new(bin).arg("doctor").output());
+        glib::spawn_future_local(async move {
+            let ok = matches!(handle.await, Ok(Ok(out)) if out.status.success());
+            banner.set_revealed(!ok);
+        });
+    }
+
+    let tv = adw::ToolbarView::new();
+    tv.add_top_bar(&adw::HeaderBar::new());
+    tv.add_top_bar(&banner);
+    tv.set_content(Some(&status));
+    let p = adw::NavigationPage::new(&tv, "ISOlate");
     p.set_tag(Some("home"));
     p
 }

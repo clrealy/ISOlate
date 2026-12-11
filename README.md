@@ -139,6 +139,7 @@ sudo isolate chroot ./work             # get in the ISO 😤
 sudo isolate chroot ./work -c "apt install -y fastfetch"   # or one-shot
 sudo isolate build ./work custom.iso   # repack + rebuild
 isolate distros                        # support table
+isolate doctor                         # what's installed, what's missing
 ```
 
 Layered Ubuntu ISOs: `--layer <name>` on `open` picks which layer you edit

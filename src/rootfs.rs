@@ -43,7 +43,9 @@ fn is_nested(ws: &Path) -> bool {
 
 /// e2fsck exits 1 when it fixed something, which is fine for us.
 fn fsck(img: &Path) -> Result<()> {
-    let st = Command::new("e2fsck").arg("-fy").arg(img).status()?;
+    let mut c = Command::new("e2fsck");
+    c.arg("-fy").arg(img);
+    let st = c.status().with_context(|| crate::util::start_err(&c))?;
     match st.code() {
         Some(0) | Some(1) => Ok(()),
         _ => bail!("e2fsck failed on {} ({st})", img.display()),

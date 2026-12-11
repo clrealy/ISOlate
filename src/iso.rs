@@ -6,7 +6,7 @@
 
 use crate::distro::Probe;
 use crate::util::{output, run};
-use anyhow::Result;
+use anyhow::{Context, Result};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -31,7 +31,9 @@ pub fn probe(iso: &Path) -> Result<Probe> {
 /// The ISO's volume label. Fedora/SUSE find their rootfs by it at boot.
 pub fn volid(iso: &Path) -> Result<String> {
     // xorriso prints pvd info on stdout or stderr depending on version, grab both
-    let out = Command::new("xorriso").arg("-indev").arg(iso).arg("-pvd_info").output()?;
+    let mut c = Command::new("xorriso");
+    c.arg("-indev").arg(iso).arg("-pvd_info");
+    let out = c.output().with_context(|| crate::util::start_err(&c))?;
     let text = format!(
         "{}{}",
         String::from_utf8_lossy(&out.stdout),

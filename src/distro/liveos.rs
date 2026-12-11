@@ -5,7 +5,7 @@
 
 use super::{common, Ctx, Layout};
 use crate::util::run;
-use anyhow::{bail, Result};
+use anyhow::{bail, Context, Result};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -70,9 +70,9 @@ pub fn before_squash(ctx: &Ctx, dracut_pkg_hint: &str) -> Result<()> {
         &format!("dracut --force --no-hostonly --add {module} /tmp/isolate-initrd {kver}"),
     )?;
     let tmp = ctx.rootfs.join("tmp/isolate-initrd");
-    std::fs::copy(&tmp, &initrd_dst)?;
+    std::fs::copy(&tmp, &initrd_dst).with_context(|| format!("couldn't copy the new initrd to {}", initrd_dst.display()))?;
     std::fs::remove_file(tmp)?;
-    std::fs::copy(kernel_src, &kernel_dst)?;
+    std::fs::copy(&kernel_src, &kernel_dst).with_context(|| format!("couldn't copy {} to {}", kernel_src.display(), kernel_dst.display()))?;
     println!("🐧 swapped in {kver}");
     Ok(())
 }

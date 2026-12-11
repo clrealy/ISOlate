@@ -36,7 +36,7 @@ pub struct Workspace {
 
 fn prep_dir(dir: &Path) -> Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
-    let dir = std::fs::canonicalize(dir)?;
+    let dir = std::fs::canonicalize(dir).with_context(|| format!("can't use folder {}", dir.display()))?;
     if dir.join(STATE).exists() {
         bail!("{} is already an ISOlate workdir, use a new folder", dir.display());
     }
@@ -55,7 +55,8 @@ impl Workspace {
 
     /// Start from an existing ISO.
     pub fn open(iso_path: &Path, dir: &Path, opts: &OpenOpts) -> Result<Self> {
-        let iso_path = std::fs::canonicalize(iso_path)?;
+        let iso_path = std::fs::canonicalize(iso_path)
+            .with_context(|| format!("can't find the ISO {}", iso_path.display()))?;
         let dir = prep_dir(dir)?;
 
         let probe = iso::probe(&iso_path)?;
@@ -119,7 +120,8 @@ impl Workspace {
     }
 
     pub fn load(dir: &Path) -> Result<Self> {
-        let dir = std::fs::canonicalize(dir)?;
+        let dir = std::fs::canonicalize(dir)
+            .with_context(|| format!("can't find the work folder {}", dir.display()))?;
         let raw = std::fs::read_to_string(dir.join(STATE))
             .or_else(|_| std::fs::read_to_string(dir.join(OLD_STATE)))
             .context("not an ISOlate workdir, run `isolate open` or `isolate new` first")?;

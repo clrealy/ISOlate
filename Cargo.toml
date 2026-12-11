@@ -1,6 +1,6 @@
 [package]
 name = "isolate"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2021"
 description = "ISOlate - get in the ISO. A distro-agnostic Cubic remake."
 license-file = "LICENSE"

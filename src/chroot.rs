@@ -3,7 +3,7 @@
 //! mounted inside the rootfs. (Ask me how I know 💀)
 
 use crate::util::run;
-use anyhow::{bail, Result};
+use anyhow::{bail, Context, Result};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -97,7 +97,10 @@ pub fn enter(root: &Path, command: Option<&str>, quiet: bool) -> Result<()> {
     if had {
         std::fs::rename(&resolv, &backup)?;
     }
-    std::fs::copy("/etc/resolv.conf", &resolv)?;
+    // no host resolv.conf (or a dangling link) = no DNS in the chroot, not a crash
+    if std::fs::copy("/etc/resolv.conf", &resolv).is_err() {
+        println!("⚠️  couldn't copy /etc/resolv.conf, the chroot might not have internet");
+    }
 
     // Debian family: stop package installs from starting services in here.
     let policy = root.join("usr/sbin/policy-rc.d");
@@ -124,7 +127,7 @@ pub fn enter(root: &Path, command: Option<&str>, quiet: bool) -> Result<()> {
         .env("PS1", "(isolate) \\u@\\h:\\w\\$ ")
         .env("HOME", "/root")
         .env("DEBIAN_FRONTEND", "noninteractive");
-    let res = cmd.status();
+    let res = cmd.status().with_context(|| crate::util::start_err(&cmd));
 
     if add_policy {
         let _ = std::fs::remove_file(&policy);
@@ -157,7 +160,7 @@ pub fn host_shell(root: &Path, command: Option<&str>, why: &str) -> Result<()> {
             Command::new(std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into()))
         }
     };
-    let status = cmd.current_dir(root).env("ROOTFS", root).status()?;
+    let status = cmd.current_dir(root).env("ROOTFS", root).status().with_context(|| crate::util::start_err(&cmd))?;
     if command.is_some() && !status.success() {
         bail!("command failed with {status}");
     }
